@@ -390,6 +390,69 @@
       transition: width 0.25s ease, background 0.25s ease;
     }
 
+    .margin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .margin-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .margin-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .margin-name {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px dashed var(--border) !important;
+      border-radius: 0 !important;
+      padding: 2px 4px !important;
+      font-family: 'Pretendard', sans-serif !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      width: auto !important;
+      flex: 1;
+    }
+
+    .del-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      width: 100%;
+      border: 1.5px dashed var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      border-color: var(--accent);
+    }
+
     .note {
       font-size: 11px;
       color: var(--text-sub);
@@ -493,36 +556,16 @@
 
     <!-- 2. 신용 담보비율 계산기 -->
     <section class="panel" id="panel-margin">
+      <div class="margin-list" id="m-list"></div>
+      <button class="add-btn" id="m-add-btn" type="button">+ 종목 추가</button>
+
       <div class="card">
-        <div class="card-title"><span>계좌 정보 입력</span></div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="m-price">현재 주가</label>
-            <div class="input-wrap">
-              <input id="m-price" type="number" inputmode="numeric" value="183000" min="0" />
-              <span class="unit">원</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="m-qty">보유 수량</label>
-            <div class="input-wrap">
-              <input id="m-qty" type="number" inputmode="numeric" value="1100" min="0" />
-              <span class="unit">주</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="m-loan">신용 대출금</label>
-            <div class="input-wrap">
-              <input id="m-loan" type="number" inputmode="numeric" value="150000000" min="0" />
-              <span class="unit">원</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="m-cash">계좌 현금(예수금)</label>
-            <div class="input-wrap">
-              <input id="m-cash" type="number" inputmode="numeric" value="0" min="0" />
-              <span class="unit">원</span>
-            </div>
+        <div class="card-title"><span>계좌 공통 조건</span></div>
+        <div class="field">
+          <label for="m-cash">계좌 현금(예수금)</label>
+          <div class="input-wrap">
+            <input id="m-cash" type="number" inputmode="numeric" value="0" min="0" />
+            <span class="unit">원</span>
           </div>
         </div>
         <div class="quick-row" id="m-req-row">
@@ -534,7 +577,7 @@
 
       <div class="card">
         <div class="result-hero">
-          <span class="result-label">현재 추정 담보비율</span>
+          <span class="result-label">현재 추정 합산 담보비율</span>
           <span class="result-main" id="m-res-ratio">-</span>
           <div class="gauge-track"><div class="gauge-fill" id="m-gauge"></div></div>
           <span class="badge ok" id="m-res-status">-</span>
@@ -545,11 +588,15 @@
             <span class="v" id="m-res-eval">-</span>
           </div>
           <div class="stat-row">
+            <span class="k">총 신용 대출금 합계</span>
+            <span class="v" id="m-res-totloan">-</span>
+          </div>
+          <div class="stat-row">
             <span class="k" id="m-warn-label">담보부족 경고 주가 (140%)</span>
             <span class="v down" id="m-res-warnprice">-</span>
           </div>
           <div class="stat-row">
-            <span class="k">현재가 대비 여유 폭</span>
+            <span class="k">유지비율 대비 여유 폭</span>
             <span class="v" id="m-res-margin">-</span>
           </div>
           <div class="stat-row">
@@ -720,19 +767,100 @@
     const STORE_PREFIX = 'stock_calc_v1_';
     const inputIds = [
       'avg-p1', 'avg-q1', 'avg-p2', 'avg-q2',
-      'm-price', 'm-qty', 'm-loan', 'm-cash',
+      'm-cash',
       's-seed', 's-buy', 's-tp', 's-sl',
       'd-price', 'd-qty', 'd-dps', 'd-tax'
     ];
+    const defaultMarginItems = () => [{ name: '종목 1', price: 183000, qty: 1100, loan: 150000000 }];
+    let marginItems = defaultMarginItems();
     let marginReq = 140;
     let divFreq = 4;
     let divStocks = [];
+
+    function saveMarginItems() {
+      localStorage.setItem(STORE_PREFIX + 'm_items', JSON.stringify(marginItems));
+    }
+
+    function renderMarginList() {
+      const listEl = document.getElementById('m-list');
+      listEl.innerHTML = '';
+      marginItems.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'margin-item';
+        card.innerHTML = `
+          <div class="margin-item-head">
+            <input class="margin-name" type="text" value="${item.name || `종목 ${idx + 1}`}" placeholder="종목명" />
+            ${marginItems.length > 1 ? '<button class="del-btn" type="button">삭제</button>' : ''}
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>현재 주가</label>
+              <div class="input-wrap">
+                <input class="m-p" type="number" inputmode="numeric" value="${item.price}" min="0" />
+                <span class="unit">원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>보유 수량</label>
+              <div class="input-wrap">
+                <input class="m-q" type="number" inputmode="numeric" value="${item.qty}" min="0" />
+                <span class="unit">주</span>
+              </div>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>신용 대출금</label>
+              <div class="input-wrap">
+                <input class="m-l" type="number" inputmode="numeric" value="${item.loan}" min="0" />
+                <span class="unit">원</span>
+              </div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.margin-name').addEventListener('input', (e) => {
+          marginItems[idx].name = e.target.value;
+          saveMarginItems();
+        });
+        card.querySelector('.m-p').addEventListener('input', (e) => {
+          marginItems[idx].price = parseFloat(e.target.value) || 0;
+          saveMarginItems();
+          calcMargin();
+        });
+        card.querySelector('.m-q').addEventListener('input', (e) => {
+          marginItems[idx].qty = parseFloat(e.target.value) || 0;
+          saveMarginItems();
+          calcMargin();
+        });
+        card.querySelector('.m-l').addEventListener('input', (e) => {
+          marginItems[idx].loan = parseFloat(e.target.value) || 0;
+          saveMarginItems();
+          calcMargin();
+        });
+        const del = card.querySelector('.del-btn');
+        if (del) {
+          del.addEventListener('click', () => {
+            marginItems.splice(idx, 1);
+            saveMarginItems();
+            renderMarginList();
+            calcMargin();
+          });
+        }
+        listEl.appendChild(card);
+      });
+    }
 
     function loadSaved() {
       inputIds.forEach((id) => {
         const saved = localStorage.getItem(STORE_PREFIX + id);
         if (saved !== null) document.getElementById(id).value = saved;
       });
+      const savedItems = localStorage.getItem(STORE_PREFIX + 'm_items');
+      if (savedItems) {
+        try {
+          const parsed = JSON.parse(savedItems);
+          if (Array.isArray(parsed) && parsed.length > 0) marginItems = parsed;
+        } catch (e) {}
+      }
+      renderMarginList();
       const savedReq = localStorage.getItem(STORE_PREFIX + 'm_req');
       if (savedReq) {
         marginReq = parseFloat(savedReq) || 140;
@@ -773,19 +901,38 @@
     }
 
     function calcMargin() {
-      const price = num('m-price'), qty = num('m-qty'), loan = num('m-loan'), cash = num('m-cash');
-      const evalTotal = price * qty + cash;
+      const cash = num('m-cash');
+      let stockEval = 0;
+      let loan = 0;
+      marginItems.forEach((it) => {
+        stockEval += (it.price || 0) * (it.qty || 0);
+        loan += (it.loan || 0);
+      });
+      const evalTotal = stockEval + cash;
       const ratio = loan > 0 ? (evalTotal / loan) * 100 : 0;
       const warnEval = loan * (marginReq / 100);
-      const warnPrice = qty > 0 ? Math.max(0, (warnEval - cash) / qty) : 0;
-      const marginPct = price > 0 ? ((price - warnPrice) / price) * 100 : 0;
       const need145 = Math.max(0, loan * 1.45 - evalTotal);
 
       document.getElementById('m-res-ratio').textContent = loan > 0 ? fmtPct(ratio) : '-';
-      document.getElementById('m-warn-label').textContent = `담보부족 경고 주가 (${marginReq}%)`;
       document.getElementById('m-res-eval').textContent = fmt(evalTotal) + '원';
-      document.getElementById('m-res-warnprice').textContent = qty > 0 ? fmt(warnPrice) + '원' : '-';
-      document.getElementById('m-res-margin').textContent = price > 0 ? `${fmt(price - warnPrice)}원 (${marginPct >= 0 ? '+' : ''}${marginPct.toFixed(1)}%)` : '-';
+      document.getElementById('m-res-totloan').textContent = fmt(loan) + '원';
+
+      if (marginItems.length === 1) {
+        const p = marginItems[0].price || 0;
+        const q = marginItems[0].qty || 0;
+        const warnPrice = q > 0 ? Math.max(0, (warnEval - cash) / q) : 0;
+        const marginPct = p > 0 ? ((p - warnPrice) / p) * 100 : 0;
+        document.getElementById('m-warn-label').textContent = `담보부족 경고 주가 (${marginReq}%)`;
+        document.getElementById('m-res-warnprice').textContent = q > 0 ? fmt(warnPrice) + '원' : '-';
+        document.getElementById('m-res-margin').textContent = p > 0 ? `${fmt(p - warnPrice)}원 (${marginPct >= 0 ? '+' : ''}${marginPct.toFixed(1)}%)` : '-';
+      } else {
+        const diffEval = evalTotal - warnEval;
+        const diffPct = stockEval > 0 ? (diffEval / stockEval) * 100 : 0;
+        document.getElementById('m-warn-label').textContent = `유지비율(${marginReq}%) 기준 필요 평가금`;
+        document.getElementById('m-res-warnprice').textContent = fmt(warnEval) + '원';
+        document.getElementById('m-res-margin').textContent = `${diffEval >= 0 ? '+' : ''}${fmt(diffEval)}원 (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%)`;
+      }
+
       document.getElementById('m-res-addcash').textContent = need145 > 0 ? fmt(need145) + '원 필요' : '이미 145% 이상';
 
       const status = document.getElementById('m-res-status');
@@ -999,17 +1146,24 @@
       });
     });
 
+    document.getElementById('m-add-btn').addEventListener('click', () => {
+      marginItems.push({ name: `종목 ${marginItems.length + 1}`, price: 0, qty: 0, loan: 0 });
+      saveMarginItems();
+      renderMarginList();
+      calcMargin();
+    });
+
     document.getElementById('resetBtn').addEventListener('click', () => {
       inputIds.forEach((id) => localStorage.removeItem(STORE_PREFIX + id));
+      localStorage.removeItem(STORE_PREFIX + 'm_items');
       localStorage.removeItem(STORE_PREFIX + 'm_req');
       localStorage.removeItem(STORE_PREFIX + 'd_freq');
       document.getElementById('avg-p1').value = 195000;
       document.getElementById('avg-q1').value = 100;
       document.getElementById('avg-p2').value = 182000;
       document.getElementById('avg-q2').value = 50;
-      document.getElementById('m-price').value = 183000;
-      document.getElementById('m-qty').value = 1100;
-      document.getElementById('m-loan').value = 150000000;
+      marginItems = defaultMarginItems();
+      renderMarginList();
       document.getElementById('m-cash').value = 0;
       document.getElementById('s-seed').value = 1000000;
       document.getElementById('s-buy').value = 63900;
