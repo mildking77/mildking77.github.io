@@ -1,0 +1,456 @@
+{
+  "updatedAt": "2026-12-08 13:16 KST",
+  "count": 50,
+  "stocks": [
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "price": 183700,
+      "divYear": 5913,
+      "divYield": 3.19,
+      "freq": 4,
+      "desc": "2025.12."
+    },
+    {
+      "code": "005935",
+      "name": "삼성전자우",
+      "price": 152900,
+      "divYear": 5914,
+      "divYield": 3.84,
+      "freq": 4,
+      "desc": "2025.12."
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "price": 1233000,
+      "divYear": 22625,
+      "divYield": 1.83,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "005380",
+      "name": "현대차",
+      "price": 267500,
+      "divYear": 10000,
+      "divYield": 3.73,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "005387",
+      "name": "현대차2우B",
+      "price": 144200,
+      "divYear": 10100,
+      "divYield": 6.92,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "000270",
+      "name": "기아",
+      "price": 99700,
+      "divYear": 6800,
+      "divYield": 6.8,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "105560",
+      "name": "KB금융",
+      "price": 154600,
+      "divYear": 5070,
+      "divYield": 3.4,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "055550",
+      "name": "신한지주",
+      "price": 91800,
+      "divYear": 3100,
+      "divYield": 3.49,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "086790",
+      "name": "하나금융지주",
+      "price": 127000,
+      "divYear": 4831,
+      "divYield": 3.91,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "316140",
+      "name": "우리금융지주",
+      "price": 33100,
+      "divYear": 1420,
+      "divYield": 4.45,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "024110",
+      "name": "기업은행",
+      "price": 19240,
+      "divYear": 1258,
+      "divYield": 6.59,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "138930",
+      "name": "BNK금융지주",
+      "price": 13630,
+      "divYear": 825,
+      "divYield": 6.24,
+      "freq": 2,
+      "desc": "2026.02."
+    },
+    {
+      "code": "175330",
+      "name": "JB금융지주",
+      "price": 24000,
+      "divYear": 1602,
+      "divYield": 6.73,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "000810",
+      "name": "삼성화재",
+      "price": 563000,
+      "divYear": 19500,
+      "divYield": 3.45,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "032830",
+      "name": "삼성생명",
+      "price": 271500,
+      "divYear": 5300,
+      "divYield": 1.96,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "005830",
+      "name": "DB손해보험",
+      "price": 174300,
+      "divYear": 7600,
+      "divYield": 4.44,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "138040",
+      "name": "메리츠금융지주",
+      "price": 128800,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 1,
+      "desc": ""
+    },
+    {
+      "code": "071050",
+      "name": "한국금융지주",
+      "price": 151300,
+      "divYear": 8690,
+      "divYield": 5.68,
+      "freq": 1,
+      "desc": "2026.02."
+    },
+    {
+      "code": "005940",
+      "name": "NH투자증권",
+      "price": 24650,
+      "divYear": 1300,
+      "divYield": 5.37,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "039490",
+      "name": "키움증권",
+      "price": 229000,
+      "divYear": 11500,
+      "divYield": 5.13,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "006800",
+      "name": "미래에셋증권",
+      "price": 25250,
+      "divYear": 298,
+      "divYield": 1.19,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "030200",
+      "name": "KT",
+      "price": 45550,
+      "divYear": 2400,
+      "divYield": 5.35,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "017670",
+      "name": "SK텔레콤",
+      "price": 71500,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 4,
+      "desc": ""
+    },
+    {
+      "code": "032640",
+      "name": "LG유플러스",
+      "price": 16040,
+      "divYear": 680,
+      "divYield": 4.32,
+      "freq": 2,
+      "desc": "2026.03."
+    },
+    {
+      "code": "005490",
+      "name": "POSCO홀딩스",
+      "price": 288000,
+      "divYear": 8500,
+      "divYield": 3.18,
+      "freq": 4,
+      "desc": "2026.02."
+    },
+    {
+      "code": "033780",
+      "name": "KT&G",
+      "price": 167900,
+      "divYear": 6600,
+      "divYield": 3.88,
+      "freq": 2,
+      "desc": "2026.02."
+    },
+    {
+      "code": "010950",
+      "name": "S-Oil",
+      "price": 99800,
+      "divYear": 1130,
+      "divYield": 1.12,
+      "freq": 2,
+      "desc": "2026.04."
+    },
+    {
+      "code": "096770",
+      "name": "SK이노베이션",
+      "price": 98200,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 1,
+      "desc": ""
+    },
+    {
+      "code": "078930",
+      "name": "GS",
+      "price": 91600,
+      "divYear": 3000,
+      "divYield": 3.37,
+      "freq": 1,
+      "desc": "2026.02."
+    },
+    {
+      "code": "003550",
+      "name": "LG",
+      "price": 107800,
+      "divYear": 3100,
+      "divYield": 3.0,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "028260",
+      "name": "삼성물산",
+      "price": 310250,
+      "divYear": 2800,
+      "divYield": 0.95,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "price": 48800,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 1,
+      "desc": ""
+    },
+    {
+      "code": "272210",
+      "name": "한화시스템",
+      "price": 63800,
+      "divYear": 500,
+      "divYield": 0.79,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "012450",
+      "name": "한화에어로스페이스",
+      "price": 710000,
+      "divYear": 7000,
+      "divYield": 0.99,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "010140",
+      "name": "삼성중공업",
+      "price": 15670,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 1,
+      "desc": ""
+    },
+    {
+      "code": "329180",
+      "name": "HD현대중공업",
+      "price": 254500,
+      "divYear": 10080,
+      "divYield": 4.0,
+      "freq": 1,
+      "desc": "2026.02."
+    },
+    {
+      "code": "035420",
+      "name": "NAVER",
+      "price": 161400,
+      "divYear": 2630,
+      "divYield": 1.63,
+      "freq": 1,
+      "desc": "2026.02."
+    },
+    {
+      "code": "035720",
+      "name": "카카오",
+      "price": 30850,
+      "divYear": 75,
+      "divYield": 0.24,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "068270",
+      "name": "셀트리온",
+      "price": 217750,
+      "divYear": 715,
+      "divYield": 0.33,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "373220",
+      "name": "LG에너지솔루션",
+      "price": 324500,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 1,
+      "desc": ""
+    },
+    {
+      "code": "009150",
+      "name": "삼성전기",
+      "price": 948000,
+      "divYear": 2350,
+      "divYield": 0.25,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "010130",
+      "name": "고려아연",
+      "price": 1006000,
+      "divYear": 35000,
+      "divYield": 3.49,
+      "freq": 2,
+      "desc": "2025.12."
+    },
+    {
+      "code": "088980",
+      "name": "맥쿼리인프라",
+      "price": 9550,
+      "divYear": 730,
+      "divYield": 7.63,
+      "freq": 2,
+      "desc": "2025.12."
+    },
+    {
+      "code": "004990",
+      "name": "롯데지주",
+      "price": 27250,
+      "divYear": 1250,
+      "divYield": 4.94,
+      "freq": 1,
+      "desc": "2026.03."
+    },
+    {
+      "code": "018260",
+      "name": "삼성에스디에스",
+      "price": 269500,
+      "divYear": 3190,
+      "divYield": 1.22,
+      "freq": 1,
+      "desc": "2025.12."
+    },
+    {
+      "code": "458730",
+      "name": "TIGER 미국배당다우존스",
+      "price": 14750,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 12,
+      "desc": ""
+    },
+    {
+      "code": "466940",
+      "name": "TIGER 은행고배당플러스TOP10",
+      "price": 23915,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 12,
+      "desc": ""
+    },
+    {
+      "code": "446720",
+      "name": "SOL 미국배당다우존스",
+      "price": 13510,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 12,
+      "desc": ""
+    },
+    {
+      "code": "441640",
+      "name": "KODEX 미국배당커버드콜액티브",
+      "price": 11270,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 12,
+      "desc": ""
+    },
+    {
+      "code": "210780",
+      "name": "TIGER 코스피고배당",
+      "price": 21625,
+      "divYear": 0,
+      "divYield": 0.0,
+      "freq": 1,
+      "desc": ""
+    }
+  ]
+}
