@@ -99,6 +99,48 @@
       letter-spacing: -0.02em;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .blog-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .blog-pill:hover {
+      border-color: #03c75a;
+      transform: translateY(-1px);
+    }
+
+    .blog-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: #03c75a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
     .reset-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -475,7 +517,13 @@
         <span class="brand-tag">장 끝나고 차 한 잔 · 웹툴</span>
         <h1>주식 투자 계산기</h1>
       </div>
-      <button class="reset-btn" type="button" id="resetBtn">초기화</button>
+      <div class="header-actions">
+        <a class="blog-pill" href="https://blog.naver.com/mildking0" target="_blank" rel="noopener noreferrer" title="네이버 블로그 장 끝나고 차 한 잔 바로가기">
+          <span class="blog-badge">N</span>
+          <span>☕ 블로그</span>
+        </a>
+        <button class="reset-btn" type="button" id="resetBtn">초기화</button>
+      </div>
     </header>
 
     <nav class="tabs" role="tablist">
