@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>주식 계산기 · 오늘의 시황 노트</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f6;
+      --border: #e2e6ee;
+      --text: #111827;
+      --text-sub: #6b7280;
+      --accent: #1e293b;
+      --accent-text: #ffffff;
+      --up: #e11d48;
+      --up-bg: #fff1f2;
+      --down: #2563eb;
+      --down-bg: #eff6ff;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f17;
+        --surface: #131a26;
+        --surface-alt: #1b2434;
+        --border: #253044;
+        --text: #f3f4f6;
+        --text-sub: #9ca3af;
+        --accent: #38bdf8;
+        --accent-text: #0b0f17;
+        --up: #fb7185;
+        --up-bg: rgba(225, 29, 72, 0.14);
+        --down: #60a5fa;
+        --down-bg: rgba(37, 99, 235, 0.16);
+        --warn: #fbbf24;
+        --warn-bg: rgba(217, 119, 6, 0.15);
+        --ok: #34d399;
+        --ok-bg: rgba(5, 150, 105, 0.15);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      line-height: 1.45;
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-sub);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .reset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 34px 10px 12px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .result-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .result-main {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      width: fit-content;
+      margin-top: 4px;
+    }
+
+    .badge.up { background: var(--up-bg); color: var(--up); }
+    .badge.down { background: var(--down-bg); color: var(--down); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .stat-row .k {
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .stat-row .v {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .v.up { color: var(--up); }
+    .v.down { color: var(--down); }
+
+    .gauge-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 24px 20px 40px; }
+      h1 { font-size: 22px; }
+      .result-main { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="brand-tag">오늘의 시황 노트 · 웹툴</span>
+        <h1>주식 투자 계산기</h1>
+      </div>
+      <button class="reset-btn" type="button" id="resetBtn">초기화</button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="avg" type="button">물타기 계산</button>
+      <button class="tab" data-tab="margin" type="button">신용 담보비율</button>
+      <button class="tab" data-tab="scalp" type="button">단타 익절·손절</button>
+    </nav>
+
+    <!-- 1. 물타기 계산기 -->
+    <section class="panel active" id="panel-avg">
+      <div class="card">
+        <div class="card-title"><span>현재 보유 주식</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="avg-p1">보유 평단가</label>
+            <div class="input-wrap">
+              <input id="avg-p1" type="number" inputmode="numeric" value="195000" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="avg-q1">보유 수량</label>
+            <div class="input-wrap">
+              <input id="avg-q1" type="number" inputmode="numeric" value="100" min="0" />
+              <span class="unit">주</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>추가 매수 계획</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="avg-p2">추가 매수가</label>
+            <div class="input-wrap">
+              <input id="avg-p2" type="number" inputmode="numeric" value="182000" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="avg-q2">추가 수량</label>
+            <div class="input-wrap">
+              <input id="avg-q2" type="number" inputmode="numeric" value="50" min="0" />
+              <span class="unit">주</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="result-hero">
+          <span class="result-label">예상 최종 평단가</span>
+          <span class="result-main" id="avg-res-price">-</span>
+          <span class="badge down" id="avg-res-badge">-</span>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="k">총 보유 수량</span>
+            <span class="v" id="avg-res-qty">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">추가 매수 필요 금액</span>
+            <span class="v" id="avg-res-addamt">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">총 투자 원금</span>
+            <span class="v" id="avg-res-total">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">추가 매수가 기준 본전까지 필요 상승률</span>
+            <span class="v up" id="avg-res-breakeven">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 신용 담보비율 계산기 -->
+    <section class="panel" id="panel-margin">
+      <div class="card">
+        <div class="card-title"><span>계좌 정보 입력</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="m-price">현재 주가</label>
+            <div class="input-wrap">
+              <input id="m-price" type="number" inputmode="numeric" value="183000" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-qty">보유 수량</label>
+            <div class="input-wrap">
+              <input id="m-qty" type="number" inputmode="numeric" value="1100" min="0" />
+              <span class="unit">주</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-loan">신용 대출금</label>
+            <div class="input-wrap">
+              <input id="m-loan" type="number" inputmode="numeric" value="150000000" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-cash">계좌 현금(예수금)</label>
+            <div class="input-wrap">
+              <input id="m-cash" type="number" inputmode="numeric" value="0" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+        </div>
+        <div class="quick-row" id="m-req-row">
+          <button class="chip selected" data-req="140" type="button">유지비율 140%</button>
+          <button class="chip" data-req="135" type="button">유지비율 135%</button>
+          <button class="chip" data-req="130" type="button">유지비율 130%</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="result-hero">
+          <span class="result-label">현재 추정 담보비율</span>
+          <span class="result-main" id="m-res-ratio">-</span>
+          <div class="gauge-track"><div class="gauge-fill" id="m-gauge"></div></div>
+          <span class="badge ok" id="m-res-status">-</span>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="k">총 평가금액 + 현금</span>
+            <span class="v" id="m-res-eval">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k" id="m-warn-label">담보부족 경고 주가 (140%)</span>
+            <span class="v down" id="m-res-warnprice">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">현재가 대비 여유 폭</span>
+            <span class="v" id="m-res-margin">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">목표 비율(145%) 맞추기 필요 현금</span>
+            <span class="v" id="m-res-addcash">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 단타 익절·손절 계산기 -->
+    <section class="panel" id="panel-scalp">
+      <div class="card">
+        <div class="card-title"><span>단타 조건 설정</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="s-seed">투자 시드</label>
+            <div class="input-wrap">
+              <input id="s-seed" type="number" inputmode="numeric" value="1000000" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="s-buy">매수가</label>
+            <div class="input-wrap">
+              <input id="s-buy" type="number" inputmode="numeric" value="63900" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="s-tp">목표 수익률</label>
+            <div class="input-wrap">
+              <input id="s-tp" type="number" inputmode="decimal" step="0.1" value="1.3" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="s-sl">손절 기준</label>
+            <div class="input-wrap">
+              <input id="s-sl" type="number" inputmode="decimal" step="0.1" value="1.5" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+        <div class="quick-row" id="s-preset-row">
+          <button class="chip selected" data-tp="1.3" data-sl="1.5" type="button">기본 (+1.3% / -1.5%)</button>
+          <button class="chip" data-tp="2.0" data-sl="1.5" type="button">스윙 (+2.0% / -1.5%)</button>
+          <button class="chip" data-tp="3.0" data-sl="2.0" type="button">추세 (+3.0% / -2.0%)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="result-hero">
+          <span class="result-label">매도 목표가 (예상 순수익)</span>
+          <span class="result-main up" id="s-res-tp">-</span>
+          <span class="badge up" id="s-res-tp-net">-</span>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="k">매수 가능 수량 / 실투자금</span>
+            <span class="v" id="s-res-qty">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">손절 기준가</span>
+            <span class="v down" id="s-res-sl">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">손절 시 예상 손실 (제세금 포함)</span>
+            <span class="v down" id="s-res-sl-net">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">제세금·수수료(국내주식 약 0.21% 가정)는 증권사별 우대율에 따라 달라질 수 있습니다.</p>
+  </div>
+
+  <script>
+    const fmt = (n) => Number.isFinite(n) ? Math.round(n).toLocaleString('ko-KR') : '-';
+    const fmtPct = (n) => Number.isFinite(n) ? n.toFixed(2) + '%' : '-';
+    const num = (id) => {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) && v >= 0 ? v : 0;
+    };
+
+    const STORE_PREFIX = 'stock_calc_v1_';
+    const inputIds = ['avg-p1', 'avg-q1', 'avg-p2', 'avg-q2', 'm-price', 'm-qty', 'm-loan', 'm-cash', 's-seed', 's-buy', 's-tp', 's-sl'];
+    let marginReq = 140;
+
+    function loadSaved() {
+      inputIds.forEach((id) => {
+        const saved = localStorage.getItem(STORE_PREFIX + id);
+        if (saved !== null) document.getElementById(id).value = saved;
+      });
+      const savedReq = localStorage.getItem(STORE_PREFIX + 'm_req');
+      if (savedReq) {
+        marginReq = parseFloat(savedReq) || 140;
+        document.querySelectorAll('#m-req-row .chip').forEach((btn) => {
+          btn.classList.toggle('selected', parseFloat(btn.dataset.req) === marginReq);
+        });
+      }
+    }
+
+    function calcAvg() {
+      const p1 = num('avg-p1'), q1 = num('avg-q1');
+      const p2 = num('avg-p2'), q2 = num('avg-q2');
+      const totalQty = q1 + q2;
+      const totalAmt = p1 * q1 + p2 * q2;
+      const newAvg = totalQty > 0 ? totalAmt / totalQty : 0;
+      const diffPct = p1 > 0 && totalQty > 0 ? ((newAvg - p1) / p1) * 100 : 0;
+      const bePct = p2 > 0 && newAvg > p2 ? ((newAvg - p2) / p2) * 100 : 0;
+
+      document.getElementById('avg-res-price').textContent = totalQty > 0 ? fmt(newAvg) + '원' : '-';
+      const badge = document.getElementById('avg-res-badge');
+      if (totalQty > 0 && p1 > 0) {
+        badge.textContent = `기존 평단 대비 ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%`;
+        badge.className = 'badge ' + (diffPct <= 0 ? 'down' : 'up');
+      } else {
+        badge.textContent = '-';
+      }
+      document.getElementById('avg-res-qty').textContent = fmt(totalQty) + '주';
+      document.getElementById('avg-res-addamt').textContent = fmt(p2 * q2) + '원';
+      document.getElementById('avg-res-total').textContent = fmt(totalAmt) + '원';
+      document.getElementById('avg-res-breakeven').textContent = bePct > 0 ? `+${bePct.toFixed(2)}%` : '이미 본전 이상';
+    }
+
+    function calcMargin() {
+      const price = num('m-price'), qty = num('m-qty'), loan = num('m-loan'), cash = num('m-cash');
+      const evalTotal = price * qty + cash;
+      const ratio = loan > 0 ? (evalTotal / loan) * 100 : 0;
+      const warnEval = loan * (marginReq / 100);
+      const warnPrice = qty > 0 ? Math.max(0, (warnEval - cash) / qty) : 0;
+      const marginPct = price > 0 ? ((price - warnPrice) / price) * 100 : 0;
+      const need145 = Math.max(0, loan * 1.45 - evalTotal);
+
+      document.getElementById('m-res-ratio').textContent = loan > 0 ? fmtPct(ratio) : '-';
+      document.getElementById('m-warn-label').textContent = `담보부족 경고 주가 (${marginReq}%)`;
+      document.getElementById('m-res-eval').textContent = fmt(evalTotal) + '원';
+      document.getElementById('m-res-warnprice').textContent = qty > 0 ? fmt(warnPrice) + '원' : '-';
+      document.getElementById('m-res-margin').textContent = price > 0 ? `${fmt(price - warnPrice)}원 (${marginPct >= 0 ? '+' : ''}${marginPct.toFixed(1)}%)` : '-';
+      document.getElementById('m-res-addcash').textContent = need145 > 0 ? fmt(need145) + '원 필요' : '이미 145% 이상';
+
+      const status = document.getElementById('m-res-status');
+      const gauge = document.getElementById('m-gauge');
+      const pctBar = Math.min(100, Math.max(0, ((ratio - 100) / 80) * 100));
+      gauge.style.width = pctBar + '%';
+
+      if (loan === 0) {
+        status.textContent = '대출금 입력 필요';
+        status.className = 'badge warn';
+        gauge.style.background = 'var(--warn)';
+      } else if (ratio < marginReq) {
+        status.textContent = `담보부족 구간 (${marginReq}% 미만)`;
+        status.className = 'badge up';
+        gauge.style.background = 'var(--up)';
+      } else if (ratio < marginReq + 5) {
+        status.textContent = '주의 구간 (여유 5%p 이내)';
+        status.className = 'badge warn';
+        gauge.style.background = 'var(--warn)';
+      } else {
+        status.textContent = '유지 여유 구간';
+        status.className = 'badge ok';
+        gauge.style.background = 'var(--ok)';
+      }
+    }
+
+    function calcScalp() {
+      const seed = num('s-seed'), buy = num('s-buy');
+      const tp = parseFloat(document.getElementById('s-tp').value) || 0;
+      const sl = parseFloat(document.getElementById('s-sl').value) || 0;
+      const feeRate = 0.0021; // 왕복 수수료+거래세 약 0.21%
+
+      const qty = buy > 0 ? Math.floor(seed / buy) : 0;
+      const used = qty * buy;
+      const tpPrice = buy * (1 + tp / 100);
+      const slPrice = buy * (1 - sl / 100);
+      const tpNet = used * (tp / 100 - feeRate);
+      const slNet = used * (-sl / 100 - feeRate);
+
+      document.getElementById('s-res-tp').textContent = buy > 0 ? fmt(tpPrice) + '원' : '-';
+      document.getElementById('s-res-tp-net').textContent = qty > 0 ? `세후 약 ${tpNet >= 0 ? '+' : ''}${fmt(tpNet)}원 (${((tpNet / used) * 100).toFixed(2)}%)` : '-';
+      document.getElementById('s-res-qty').textContent = qty > 0 ? `${fmt(qty)}주 (${fmt(used)}원)` : '-';
+      document.getElementById('s-res-sl').textContent = buy > 0 ? fmt(slPrice) + '원' : '-';
+      document.getElementById('s-res-sl-net').textContent = qty > 0 ? `약 ${fmt(slNet)}원` : '-';
+    }
+
+    function recalcAll() {
+      calcAvg();
+      calcMargin();
+      calcScalp();
+    }
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === btn));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + target));
+        sessionStorage.setItem(STORE_PREFIX + 'tab', target);
+      });
+    });
+
+    const savedTab = sessionStorage.getItem(STORE_PREFIX + 'tab');
+    if (savedTab) {
+      const btn = document.querySelector(`.tab[data-tab="${savedTab}"]`);
+      if (btn) btn.click();
+    }
+
+    inputIds.forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        localStorage.setItem(STORE_PREFIX + id, el.value);
+        recalcAll();
+      });
+    });
+
+    document.querySelectorAll('#m-req-row .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        marginReq = parseFloat(btn.dataset.req);
+        localStorage.setItem(STORE_PREFIX + 'm_req', String(marginReq));
+        document.querySelectorAll('#m-req-row .chip').forEach((b) => b.classList.toggle('selected', b === btn));
+        calcMargin();
+      });
+    });
+
+    document.querySelectorAll('#s-preset-row .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('s-tp').value = btn.dataset.tp;
+        document.getElementById('s-sl').value = btn.dataset.sl;
+        localStorage.setItem(STORE_PREFIX + 's-tp', btn.dataset.tp);
+        localStorage.setItem(STORE_PREFIX + 's-sl', btn.dataset.sl);
+        document.querySelectorAll('#s-preset-row .chip').forEach((b) => b.classList.toggle('selected', b === btn));
+        calcScalp();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      inputIds.forEach((id) => localStorage.removeItem(STORE_PREFIX + id));
+      localStorage.removeItem(STORE_PREFIX + 'm_req');
+      document.getElementById('avg-p1').value = 195000;
+      document.getElementById('avg-q1').value = 100;
+      document.getElementById('avg-p2').value = 182000;
+      document.getElementById('avg-q2').value = 50;
+      document.getElementById('m-price').value = 183000;
+      document.getElementById('m-qty').value = 1100;
+      document.getElementById('m-loan').value = 150000000;
+      document.getElementById('m-cash').value = 0;
+      document.getElementById('s-seed').value = 1000000;
+      document.getElementById('s-buy').value = 63900;
+      document.getElementById('s-tp').value = 1.3;
+      document.getElementById('s-sl').value = 1.5;
+      marginReq = 140;
+      document.querySelectorAll('#m-req-row .chip').forEach((b) => b.classList.toggle('selected', b.dataset.req === '140'));
+      recalcAll();
+    });
+
+    loadSaved();
+    recalcAll();
+  </script>
+</body>
+</html>

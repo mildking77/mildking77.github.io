@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mildking77.github.io/sitemap.xml
