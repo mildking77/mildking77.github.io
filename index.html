@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>주식 계산기 · 오늘의 시황 노트</title>
+  <meta name="description" content="물타기 평단가, 신용 담보비율, 단타 익절·손절가, 세후 배당금 실수령액을 한 번에 계산하는 무료 주식 투자 계산기" />
+  <meta property="og:title" content="주식 계산기 · 오늘의 시황 노트" />
+  <meta property="og:description" content="물타기, 신용 담보비율, 단타 목표가, 세후 배당금까지 한 화면에서 바로 계산하세요." />
+  <meta property="og:type" content="website" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -109,8 +113,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--surface-alt);
       padding: 5px;
       border-radius: 14px;
@@ -122,11 +126,12 @@
       background: transparent;
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 10px 6px;
+      padding: 10px 4px;
       border-radius: 10px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s, color 0.15s;
     }
 
@@ -335,6 +340,7 @@
     @media (min-width: 600px) {
       body { padding: 24px 20px 40px; }
       h1 { font-size: 22px; }
+      .tab { font-size: 13.5px; }
       .result-main { font-size: 32px; }
     }
   </style>
@@ -350,9 +356,10 @@
     </header>
 
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="avg" type="button">물타기 계산</button>
-      <button class="tab" data-tab="margin" type="button">신용 담보비율</button>
-      <button class="tab" data-tab="scalp" type="button">단타 익절·손절</button>
+      <button class="tab active" data-tab="avg" type="button">물타기</button>
+      <button class="tab" data-tab="margin" type="button">담보비율</button>
+      <button class="tab" data-tab="scalp" type="button">단타 목표</button>
+      <button class="tab" data-tab="div" type="button">배당금</button>
     </nav>
 
     <!-- 1. 물타기 계산기 -->
@@ -557,7 +564,75 @@
       </div>
     </section>
 
-    <p class="note">제세금·수수료(국내주식 약 0.21% 가정)는 증권사별 우대율에 따라 달라질 수 있습니다.</p>
+    <!-- 4. 배당금 계산기 -->
+    <section class="panel" id="panel-div">
+      <div class="card">
+        <div class="card-title"><span>배당 조건 입력</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="d-price">매수가 (또는 현재가)</label>
+            <div class="input-wrap">
+              <input id="d-price" type="number" inputmode="numeric" value="185000" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="d-qty">보유 수량</label>
+            <div class="input-wrap">
+              <input id="d-qty" type="number" inputmode="numeric" value="100" min="0" />
+              <span class="unit">주</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="d-dps">1회 주당 배당금</label>
+            <div class="input-wrap">
+              <input id="d-dps" type="number" inputmode="numeric" value="4601" min="0" />
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="d-tax">배당소득세율</label>
+            <div class="input-wrap">
+              <input id="d-tax" type="number" inputmode="decimal" step="0.1" value="15.4" min="0" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+        <div class="quick-row" id="d-freq-row">
+          <button class="chip" data-freq="1" type="button">연 1회 (결산)</button>
+          <button class="chip selected" data-freq="4" type="button">분기 4회 (삼성전자 등)</button>
+          <button class="chip" data-freq="12" type="button">월배당 12회</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="result-hero">
+          <span class="result-label">연간 세후 실수령 배당금</span>
+          <span class="result-main up" id="d-res-net-year">-</span>
+          <span class="badge ok" id="d-res-yield">-</span>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="k">1회 세후 실수령액</span>
+            <span class="v up" id="d-res-net-once">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">연간 세전 배당금 합계</span>
+            <span class="v" id="d-res-gross-year">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">예상 배당소득세 (원천징수)</span>
+            <span class="v down" id="d-res-tax-year">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">세전 연 배당수익률</span>
+            <span class="v" id="d-res-gross-yield">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">제세금·수수료(단타 약 0.21%, 배당소득세 15.4% 가정)는 계좌 유형에 따라 달라질 수 있습니다.</p>
   </div>
 
   <script>
@@ -569,8 +644,14 @@
     };
 
     const STORE_PREFIX = 'stock_calc_v1_';
-    const inputIds = ['avg-p1', 'avg-q1', 'avg-p2', 'avg-q2', 'm-price', 'm-qty', 'm-loan', 'm-cash', 's-seed', 's-buy', 's-tp', 's-sl'];
+    const inputIds = [
+      'avg-p1', 'avg-q1', 'avg-p2', 'avg-q2',
+      'm-price', 'm-qty', 'm-loan', 'm-cash',
+      's-seed', 's-buy', 's-tp', 's-sl',
+      'd-price', 'd-qty', 'd-dps', 'd-tax'
+    ];
     let marginReq = 140;
+    let divFreq = 4;
 
     function loadSaved() {
       inputIds.forEach((id) => {
@@ -582,6 +663,13 @@
         marginReq = parseFloat(savedReq) || 140;
         document.querySelectorAll('#m-req-row .chip').forEach((btn) => {
           btn.classList.toggle('selected', parseFloat(btn.dataset.req) === marginReq);
+        });
+      }
+      const savedFreq = localStorage.getItem(STORE_PREFIX + 'd_freq');
+      if (savedFreq) {
+        divFreq = parseInt(savedFreq, 10) || 4;
+        document.querySelectorAll('#d-freq-row .chip').forEach((btn) => {
+          btn.classList.toggle('selected', parseInt(btn.dataset.freq, 10) === divFreq);
         });
       }
     }
@@ -653,7 +741,7 @@
       const seed = num('s-seed'), buy = num('s-buy');
       const tp = parseFloat(document.getElementById('s-tp').value) || 0;
       const sl = parseFloat(document.getElementById('s-sl').value) || 0;
-      const feeRate = 0.0021; // 왕복 수수료+거래세 약 0.21%
+      const feeRate = 0.0021;
 
       const qty = buy > 0 ? Math.floor(seed / buy) : 0;
       const used = qty * buy;
@@ -669,10 +757,31 @@
       document.getElementById('s-res-sl-net').textContent = qty > 0 ? `약 ${fmt(slNet)}원` : '-';
     }
 
+    function calcDiv() {
+      const price = num('d-price'), qty = num('d-qty'), dps = num('d-dps');
+      const taxRate = Math.min(100, num('d-tax')) / 100;
+      const principal = price * qty;
+      const grossOnce = dps * qty;
+      const netOnce = grossOnce * (1 - taxRate);
+      const grossYear = grossOnce * divFreq;
+      const taxYear = grossYear * taxRate;
+      const netYear = grossYear - taxYear;
+      const grossYield = principal > 0 ? (grossYear / principal) * 100 : 0;
+      const netYield = principal > 0 ? (netYear / principal) * 100 : 0;
+
+      document.getElementById('d-res-net-year').textContent = fmt(netYear) + '원';
+      document.getElementById('d-res-yield').textContent = principal > 0 ? `세후 연 배당수익률 ${netYield.toFixed(2)}%` : '주가 입력 시 수익률 계산';
+      document.getElementById('d-res-net-once').textContent = fmt(netOnce) + '원';
+      document.getElementById('d-res-gross-year').textContent = fmt(grossYear) + '원';
+      document.getElementById('d-res-tax-year').textContent = '-' + fmt(taxYear) + '원';
+      document.getElementById('d-res-gross-yield').textContent = principal > 0 ? fmtPct(grossYield) : '-';
+    }
+
     function recalcAll() {
       calcAvg();
       calcMargin();
       calcScalp();
+      calcDiv();
     }
 
     document.querySelectorAll('.tab').forEach((btn) => {
@@ -718,9 +827,19 @@
       });
     });
 
+    document.querySelectorAll('#d-freq-row .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        divFreq = parseInt(btn.dataset.freq, 10);
+        localStorage.setItem(STORE_PREFIX + 'd_freq', String(divFreq));
+        document.querySelectorAll('#d-freq-row .chip').forEach((b) => b.classList.toggle('selected', b === btn));
+        calcDiv();
+      });
+    });
+
     document.getElementById('resetBtn').addEventListener('click', () => {
       inputIds.forEach((id) => localStorage.removeItem(STORE_PREFIX + id));
       localStorage.removeItem(STORE_PREFIX + 'm_req');
+      localStorage.removeItem(STORE_PREFIX + 'd_freq');
       document.getElementById('avg-p1').value = 195000;
       document.getElementById('avg-q1').value = 100;
       document.getElementById('avg-p2').value = 182000;
@@ -733,8 +852,14 @@
       document.getElementById('s-buy').value = 63900;
       document.getElementById('s-tp').value = 1.3;
       document.getElementById('s-sl').value = 1.5;
+      document.getElementById('d-price').value = 185000;
+      document.getElementById('d-qty').value = 100;
+      document.getElementById('d-dps').value = 4601;
+      document.getElementById('d-tax').value = 15.4;
       marginReq = 140;
+      divFreq = 4;
       document.querySelectorAll('#m-req-row .chip').forEach((b) => b.classList.toggle('selected', b.dataset.req === '140'));
+      document.querySelectorAll('#d-freq-row .chip').forEach((b) => b.classList.toggle('selected', b.dataset.freq === '4'));
       recalcAll();
     });
 
