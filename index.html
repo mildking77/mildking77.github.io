@@ -722,6 +722,7 @@
           <button class="chip" data-freq="1" type="button">연 1회</button>
           <button class="chip" data-freq="2" type="button">반기 2회</button>
           <button class="chip selected" data-freq="4" type="button">분기 4회</button>
+          <button class="chip" data-freq="12" type="button">월배당 12회</button>
         </div>
       </div>
 
@@ -869,8 +870,7 @@
       }
       const savedFreq = localStorage.getItem(STORE_PREFIX + 'd_freq');
       if (savedFreq) {
-        const parsedFreq = parseInt(savedFreq, 10);
-        divFreq = (parsedFreq === 1 || parsedFreq === 2 || parsedFreq === 4) ? parsedFreq : 4;
+        divFreq = parseInt(savedFreq, 10) || 4;
         document.querySelectorAll('#d-freq-row .chip').forEach((btn) => {
           btn.classList.toggle('selected', parseInt(btn.dataset.freq, 10) === divFreq);
         });
@@ -1000,8 +1000,7 @@
     }
 
     function applyDivStock(stock) {
-      const rawFreq = stock.freq || 1;
-      const freq = (rawFreq === 1 || rawFreq === 2 || rawFreq === 4) ? rawFreq : 4;
+      const freq = stock.freq || 1;
       const onceDps = stock.divYear > 0 ? Math.round(stock.divYear / freq) : 0;
       document.getElementById('d-price').value = stock.price;
       document.getElementById('d-dps').value = onceDps;
